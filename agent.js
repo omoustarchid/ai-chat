@@ -37,7 +37,7 @@
     if (googleKey) {
       return {
         baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai',
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.5-flash-lite',
         apiKey: googleKey
       };
     }
