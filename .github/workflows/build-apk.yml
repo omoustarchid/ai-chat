@@ -102,10 +102,20 @@ jobs:
           unzip -q gradle.zip
           ./gradle-8.7/bin/gradle :app:assembleDebug --no-daemon --stacktrace
           ls -l app/build/outputs/apk/debug/
+      - name: Sign the APK
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          keytool -genkeypair -v -keystore ks.jks -alias sawalif -keyalg RSA -keysize 2048 -validity 10000             -storepass sawalif123 -keypass sawalif123 -dname "CN=Sawalif, OU=App, O=Sawalif, L=Casablanca, C=MA" >/dev/null 2>&1
+          $BT/zipalign -f 4 app/build/outputs/apk/debug/app-debug.apk aligned.apk
+          $BT/apksigner sign --ks ks.jks --ks-pass pass:sawalif123 --key-pass pass:sawalif123 --out sawalif.apk aligned.apk
+          $BT/apksigner verify --print-certs sawalif.apk | head -5
+          ls -l sawalif.apk
       - name: Publish release with APK
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
           name: Sawalif APK
           body: Arabic AI chat app, debug-signed build for sideloading.
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: sawalif.apk
