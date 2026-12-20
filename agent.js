@@ -25,11 +25,22 @@
   }
 
   function getProvider() {
+    const googleKey =
+      typeof keys.google === 'string' ? keys.google.trim() : '';
+
     const routerKey =
       typeof keys.router === 'string' ? keys.router.trim() : '';
 
     const groqKey =
       typeof keys.groq === 'string' ? keys.groq.trim() : '';
+
+    if (googleKey) {
+      return {
+        baseURL: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        model: 'gemini-2.5-flash',
+        apiKey: googleKey
+      };
+    }
 
     if (routerKey) {
       return {
