@@ -54,7 +54,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.22";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.23";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -302,18 +302,32 @@ for(let c of chats)for(let m of c.messages)if(m.pending){m.pending=false;m.error
 
 // recipes: saved prompts, one tap into the composer, never auto-sent
 let recipes=load('recipes',[]);if(!Array.isArray(recipes))recipes=[];
-const recipeBox=$('recipes'),sheet=$('sheet'),recipeName=$('recipeName'),recipeText=$('recipeText');
+const recipeBox=$('recipes');
 let editing=null;
 function drawRecipes(){recipeBox.innerHTML=recipes.map(r=>`<div class="recipe" data-id="${E(r.id)}"><span data-fill>${E(r.name)}</span><button class="more" type="button" data-edit title="تعديل أو حذف">⋯</button></div>`).join('');recipeBox.hidden=!recipes.length}
-function openSheet(r){editing=r||null;$('sheetTitle').textContent=r?'تعديل الوصفة':'وصفة جديدة';recipeName.value=r?r.name:(text.value.trim().slice(0,40)||'');recipeText.value=r?r.text:text.value.trim();$('sheetDelete').hidden=!r;sheet.hidden=false;setTimeout(()=>{try{recipeName.focus()}catch(e){}},60)}
-function closeSheet(){sheet.hidden=true;editing=null}
+function openSheet(r){editing=r||null;const sheet=$('sheet'),name=$('recipeName'),body=$('recipeText');$('sheetTitle').textContent=r?'تعديل الوصفة':'وصفة جديدة';name.value=r?r.name:(text.value.trim().slice(0,40)||'');body.value=r?r.text:text.value.trim();$('sheetDelete').hidden=!r;sheet.hidden=false;setTimeout(()=>{try{name.focus()}catch(e){}},60)}
+function closeSheet(){const sheet=$('sheet');if(sheet)sheet.hidden=true;editing=null}
 $('saveRecipe').onclick=()=>{if(!text.value.trim()){toast('اكتب الكلام اللي بغيتي تحفظو فالخانة أولاً.');return}openSheet(null)};
 recipeBox.onclick=e=>{const chip=e.target.closest('.recipe');if(!chip)return;const r=recipes.find(x=>x.id===chip.dataset.id);if(!r)return;if(e.target.closest('[data-edit]')){openSheet(r);return}text.value=r.text;resize();text.focus();toast('تحطّات الوصفة فالخانة. ما تصيفطاتش.')};
-$('sheetSave').onclick=()=>{const name=recipeName.value.trim(),body=recipeText.value.trim();if(!name){toast('سمّي الوصفة.');return}if(!body){toast('الوصفة خاوية.');return}if(editing){editing.name=name;editing.text=body}else{recipes.unshift({id:uid(),name,text:body,created:Date.now()})}if(!store('recipes',recipes))return;drawRecipes();closeSheet();toast('تحفظت الوصفة.')};
-$('sheetCancel').onclick=closeSheet;
-$('sheetDelete').onclick=()=>{if(!editing)return;const id=editing.id;recipes=recipes.filter(r=>r.id!==id);if(store('recipes',recipes)){drawRecipes();closeSheet();toast('تحيّدت الوصفة.')}};
-sheet.onclick=e=>{if(e.target===sheet)closeSheet()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='sheet'){closeSheet();return}
+  if(t.id==='sheetCancel'){closeSheet();return}
+  if(t.id==='sheetSave'){
+    const name=$('recipeName').value.trim(),body=$('recipeText').value.trim();
+    if(!name){toast('سمّي الوصفة.');return}
+    if(!body){toast('الوصفة خاوية.');return}
+    if(editing){editing.name=name;editing.text=body}else{recipes.unshift({id:uid(),name,text:body,created:Date.now()})}
+    if(!store('recipes',recipes))return;
+    drawRecipes();closeSheet();toast('تحفظت الوصفة.');return
+  }
+  if(t.id==='sheetDelete'){
+    if(!editing)return;
+    const id=editing.id;recipes=recipes.filter(r=>r.id!==id);
+    if(store('recipes',recipes)){drawRecipes();closeSheet();toast('تحيّدت الوصفة.')}
+  }
+});
+addEventListener('keydown',e=>{const sheet=$('sheet');if(e.key==='Escape'&&sheet&&!sheet.hidden)closeSheet()});
 drawRecipes();
 </script><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <script src="page-agent.js"></script><script src="agent.js"></script><div id="sheet" hidden><div class="card"><strong id="sheetTitle">وصفة جديدة</strong><input id="recipeName" maxlength="60" placeholder="سمّي الوصفة" aria-label="اسم الوصفة"><textarea id="recipeText" rows="3" placeholder="الكلام اللي غادي يتحط فالخانة" aria-label="نص الوصفة"></textarea><div class="row"><button id="sheetCancel" type="button">إلغاء</button><button id="sheetDelete" class="danger" type="button" hidden>حذف</button><button id="sheetSave" class="primary" type="button">حفظ</button></div></div></div></body></html>
