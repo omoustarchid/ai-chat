@@ -38,8 +38,8 @@ jobs:
               applicationId 'com.sawalif.app'
               minSdk 24
               targetSdk 34
-              versionCode 2
-              versionName '1.1'
+              versionCode 3
+              versionName '1.2'
             }
             buildTypes { debug { debuggable true } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -66,9 +66,11 @@ jobs:
           package com.sawalif.app;
           import android.Manifest;
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.content.pm.PackageManager;
           import android.os.Build;
           import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
           import android.webkit.PermissionRequest;
           import android.webkit.WebChromeClient;
           import android.webkit.WebSettings;
@@ -76,6 +78,7 @@ jobs:
           import android.webkit.WebViewClient;
           public class MainActivity extends Activity {
             private static final int REQ_AUDIO = 42;
+            private static final String PATH_HINT = "\n\nمن الإعدادات: الإعدادات، التطبيقات، سوالف، الأذونات، الميكروفون، ثم اختر السماح.";
             private WebView web;
             private PermissionRequest pending;
             @Override protected void onCreate(Bundle b) {
@@ -86,7 +89,12 @@ jobs:
               s.setDomStorageEnabled(true);
               s.setMediaPlaybackRequiresUserGesture(false);
               s.setAllowFileAccess(false);
-              web.setWebViewClient(new WebViewClient());
+              web.addJavascriptInterface(new Shell(), "Shell");
+              web.setWebViewClient(new WebViewClient() {
+                @Override public void onPageFinished(WebView v, String url) {
+                  v.evaluateJavascript("(function(){try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){Shell.micError('no getUserMedia in this WebView');return}var o=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=function(c){return o(c).catch(function(e){try{Shell.micError(e.name+': '+e.message)}catch(_){}throw e})}}catch(_){}})()", null);
+                }
+              });
               web.setWebChromeClient(new WebChromeClient() {
                 @Override public void onPermissionRequest(final PermissionRequest r) {
                   runOnUiThread(new Runnable() { public void run() {
@@ -94,10 +102,11 @@ jobs:
                     for (String res : r.getResources()) {
                       if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) wantsAudio = true;
                     }
-                    if (wantsAudio && Build.VERSION.SDK_INT >= 23
-                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    if (wantsAudio && !hasMic()) {
                       pending = r;
-                      requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, REQ_AUDIO);
+                      askMic();
+                    } else if (wantsAudio) {
+                      r.grant(r.getResources());
                     } else {
                       r.grant(r.getResources());
                     }
@@ -106,14 +115,37 @@ jobs:
               });
               web.loadUrl("https://omoustarchid.github.io/ai-chat/");
               setContentView(web);
+              if (!hasMic()) askMic();
+            }
+            private boolean hasMic() {
+              return Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+            }
+            private void askMic() {
+              if (Build.VERSION.SDK_INT >= 23) requestPermissions(new String[]{ Manifest.permission.RECORD_AUDIO }, REQ_AUDIO);
+            }
+            private void explain(String code, String detail) {
+              try {
+                new AlertDialog.Builder(MainActivity.this)
+                  .setTitle("الميكروفون")
+                  .setMessage(code + (detail == null || detail.isEmpty() ? "" : ": " + detail) + PATH_HINT)
+                  .setPositiveButton("حسناً", null)
+                  .show();
+              } catch (Exception e) {}
+            }
+            public class Shell {
+              @JavascriptInterface public void micError(String msg) {
+                final String m = msg == null ? "" : msg;
+                runOnUiThread(new Runnable() { public void run() { explain("MIC_RECORDER_FAILED", m); }});
+              }
             }
             @Override public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
               if (code == REQ_AUDIO) {
+                boolean granted = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
                 if (pending != null) {
-                  boolean granted = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
                   if (granted) pending.grant(pending.getResources()); else pending.deny();
                   pending = null;
                 }
+                if (!granted) explain("MIC_PERMISSION_DENIED", "لم يُسمح للميكروفون");
                 return;
               }
               super.onRequestPermissionsResult(code, perms, res);
