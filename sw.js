@@ -1,4 +1,4 @@
-const CACHE = 'majlis-v28';
+const CACHE = 'majlis-v29';
 const SHELL = ['./', './index.html'];
 self.addEventListener('install', e => {
   self.skipWaiting();
