@@ -1,4 +1,4 @@
-const CACHE = 'majlis-v24';
+const CACHE = 'majlis-v25';
 const SHELL = ['./', './index.html'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -26,4 +26,21 @@ self.addEventListener('fetch', e => {
     caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
     return res;
   }).catch(() => caches.match('./index.html'))));
+});
+self.addEventListener('push', e => {
+  let d = { title: 'سوالف', body: '', url: './' };
+  try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) { if (e.data) d.body = e.data.text(); }
+  e.waitUntil(self.registration.showNotification(d.title || 'سوالف', {
+    body: d.body || '', tag: d.tag || 'sawalif', dir: 'rtl', lang: 'ar',
+    icon: './icon-192.png', badge: './icon-192.png', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || './';
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if (c.url.includes('ai-chat')) { await c.focus(); return; } }
+    await self.clients.openWindow(url);
+  })());
 });

@@ -54,7 +54,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.23";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.24";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -284,10 +284,40 @@ document.addEventListener("click",e=>{
     toast("تمت الإضافة، يعيد التحميل…");setTimeout(()=>location.reload(),700);return}
   if(e.target&&e.target.id==="notifyAsk"){
     if(!("Notification"in window)){toast("هذا المتصفح لا يدعم الإشعارات");return}
-    const p=Notification.requestPermission();
-    if(p&&p.then)p.then(r=>toast(r==="granted"?"تم تفعيل الإشعارات":"لم يُسمح بالإشعارات"));
+    if(!("serviceWorker"in navigator)||!window.PushManager){toast("هذا المتصفح لا يدعم إشعارات الخلفية");return}
+    (async()=>{
+      const r=await Notification.requestPermission();
+      if(r!=="granted"){toast("لم يُسمح بالإشعارات من إعدادات المتصفح");return}
+      const ok=await subscribePush();
+      toast(ok?"تم تفعيل الإشعارات، حتى والتطبيق مسدود":"تعذّر تفعيل إشعارات الخلفية على هذا الجهاز");
+    })().catch(()=>toast("تعذّر تفعيل الإشعارات"));
     return}
 });
+const VAPID_PUBLIC='BGNvLTX0xm8ZCjalEpyzkdCHVJ42jtDwXhXGWS-hwDpYVol45DlZvLZNZWy0DOtYmX3nMf5m5ZpRHHAJmcdQ9RE';
+function vapidKey(){const raw=atob(VAPID_PUBLIC.replace(/-/g,'+').replace(/_/g,'/'));return new Uint8Array([...raw].map(c=>c.charCodeAt(0)))}
+function deviceId(){let d=load('device',null);if(!d){d=uid();store('device',d)}return d}
+async function subscribePush(){
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:vapidKey()});
+    const res=await fetch(PROXY+'/instinct/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:deviceId(),subscription:sub.toJSON()})});
+    if(!res.ok)return false;
+    store('push',true);
+    return true;
+  }catch(e){return false}
+}
+async function pushReady(){
+  try{
+    if(!("Notification"in window)||Notification.permission!=="granted")return false;
+    if(!("serviceWorker"in navigator)||!window.PushManager)return false;
+    const reg=await navigator.serviceWorker.ready;
+    const sub=await reg.pushManager.getSubscription();
+    if(!sub){if(!load('push',false))return false;return await subscribePush()}
+    fetch(PROXY+'/instinct/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clientId:deviceId(),subscription:sub.toJSON()})}).catch(()=>{});
+    return true;
+  }catch(e){return false}
+}
 function notifyModel(c,p){
   if(c===current)return;
   const txt=p.name+": "+((c.messages.at(-1)||{}).text||"").slice(0,90);
@@ -300,6 +330,7 @@ function validate(rows){const ids=new Set();function valid(id){if(typeof id!=='s
 $('upload').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let rows=validate(JSON.parse(await f.text()).conversations);if(jobs.size)return alert('أوقف الطلبات قبل الاستيراد.');if(confirm('استبدال كل المحادثات الحالية بالنسخة المستوردة؟')&&store('chats',rows)){chats=rows;dialog.close();drafts.clear();$('search').value='';openChat(chats[0]);toast('تم الاستيراد')}}catch{alert('ملف غير صالح أو يحتوي على نموذج غير متاح في الإعدادات.')}};
 for(let c of chats)for(let m of c.messages)if(m.pending){m.pending=false;m.error='انقطع الطلب قبل اكتماله.'}save();(function(){const A=models.filter(available);if(!A.length)return;for(const c of chats){const seen=new Set();c.members=c.members.map(id=>{const m=model(id);return m&&available(m)?id:(A.find(x=>x.provider===String(id).split(':')[0])||A[0]).id}).filter(id=>!seen.has(id)&&seen.add(id));if(!c.members.length)c.members=[A[0].id];for(const m of c.messages||[])if(m.role==='model'){const p=model(m.authorId);if(!p||!available(p))m.authorId=c.members[0]}c.participants=[me,...models.filter(m=>c.members.includes(m.id))]}})();render(true);
 
+pushReady();
 // recipes: saved prompts, one tap into the composer, never auto-sent
 let recipes=load('recipes',[]);if(!Array.isArray(recipes))recipes=[];
 const recipeBox=$('recipes');
