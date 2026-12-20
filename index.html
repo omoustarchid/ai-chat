@@ -37,10 +37,11 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.17";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.18";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
+ ['openai/gpt-oss-20b','GPT-OSS 20B','groq'],
  ['qwen/qwen3.8-27b','Qwen 3.8','qwen'],
  ['allam-2-7b','ALLaM عربي','teal']]},
  google:{label:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1beta/models/',shape:'gemini',key:'https://aistudio.google.com/apikey',models:[
