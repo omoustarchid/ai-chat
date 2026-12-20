@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.42";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.43";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -442,6 +442,6 @@ let replyRef=null;
 function setReply(m){if(!m||!current)return;replyRef={cid:current.id,id:m.id,name:String(name(author(current,m.authorId))).replace(/<[^>]*>/g,''),text:String(m.text||'').slice(0,300)};const bar=$('replyBar');$('replyWho').textContent='ردًّا على '+replyRef.name;$('replyText').textContent=replyRef.text;bar.style.display='flex';try{text.focus()}catch(e){}}
 function clearReply(){replyRef=null;const bar=$('replyBar');if(bar)bar.style.display='none'}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#replyCancel')){clearReply();return}const b=t.closest('[data-reply]');if(!b||!current)return;setReply(current.messages.find(x=>x.id===b.dataset.reply))});
-const _openChat=openChat;openChat=function(c){clearReply();return _openChat(c)};
+const _openChat=openChat;openChat=function(){clearReply();return _openChat.apply(null,arguments)};
 </script><style>article.msg.flash{outline:2px solid #f5c542;outline-offset:3px;border-radius:16px}</style><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <script src="page-agent.js"></script><script src="agent.js"></script><div id="sheet" hidden><div class="card"><strong id="sheetTitle">وصفة جديدة</strong><input id="recipeName" maxlength="60" placeholder="سمّي الوصفة" aria-label="اسم الوصفة"><textarea id="recipeText" rows="3" placeholder="الكلام اللي غادي يتحط فالخانة" aria-label="نص الوصفة"></textarea><div class="row"><button id="sheetCancel" type="button">إلغاء</button><button id="sheetDelete" class="danger" type="button" hidden>حذف</button><button id="sheetSave" class="primary" type="button">حفظ</button></div></div></div></body></html>
