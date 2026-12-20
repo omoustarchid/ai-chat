@@ -251,4 +251,4 @@ function validate(rows){const ids=new Set();function valid(id){if(typeof id!=='s
 $('upload').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let rows=validate(JSON.parse(await f.text()).conversations);if(jobs.size)return alert('أوقف الطلبات قبل الاستيراد.');if(confirm('استبدال كل المحادثات الحالية بالنسخة المستوردة؟')&&store('chats',rows)){chats=rows;dialog.close();drafts.clear();$('search').value='';openChat(chats[0]);toast('تم الاستيراد')}}catch{alert('ملف غير صالح أو يحتوي على نموذج غير متاح في الإعدادات.')}};
 for(let c of chats)for(let m of c.messages)if(m.pending){m.pending=false;m.error='انقطع الطلب قبل اكتماله.'}save();render(true);
 </script><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
-</body></html>
+<script src="page-agent.js"></script><script src="agent.js"></script></body></html>
