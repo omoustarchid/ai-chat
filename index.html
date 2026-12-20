@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.36";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.37";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -125,7 +125,7 @@ function header(){let c=current;$('header').innerHTML=button('back','back','رج
 function tools(){let c=current;$('dock').hidden=!c;if(!c)return;let ms=c.compare?c.compare.map(model):members(c),busy=jobs.has(c.id);$('tools').innerHTML=`<button data-act="switch" ${busy?'disabled':''}><span class="stack">${ms.map(p=>av(p,29)).join('')}</span>${c.compare?'اختيار النموذجين':c.type==='group'?ms.length+' نماذج':name(ms[0])}${icon('down')}</button><button role="switch" aria-checked="${!!c.compare}" data-act="compare" ${busy?'disabled':''}>${icon('compare')}وضع المقارنة<span class="switch ${c.compare?'on':''}"></span></button>`;$('send').classList.toggle('stop',busy);$('send').innerHTML=icon(busy?'stop':'send');$('send').title=busy?'إيقاف':'إرسال'}
 function inline(s){return E(s).replace(/`([^`\n]+)`|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|_([^_\n]+)_/g,(_,code,b,i,u)=>code?`<code>${code}</code>`:b?`<b>${b}</b>`:`<em>${i||u}</em>`)}
 function md(s){s=String(s==null?'':s);return s.split('```').map((part,i)=>{if(i%2){let arr=part.split('\n'),lang=arr.length>1?arr.shift():'';return `<pre dir="ltr"><div class="flex"><span class="grow">${E(lang)}</span><button data-code>${icon('copy')}نسخ</button></div><samp>${E(arr.join('\n').replace(/\n$/,''))}</samp></pre>`}let html='',list='';for(const line of part.split('\n')){let m=line.match(/^\s*([-*•]|\d+[.)])\s+(.+)/),tag=m?(/\d/.test(m[1])?'ol':'ul'):'';if(list!==tag){if(list)html+=`</${list}>`;if(tag)html+=`<${tag}>`;list=tag}html+=tag?`<li>${inline(m[2])}</li>`:`<div dir="auto">${inline(line)||'<br>'}</div>`}return html+(list?`</${list}>`:'')}).join('')}
-function bubble(m){let p=author(current,m.authorId),mine=p===me,err=m.error;return `<article class="msg ${mine?'me':''}" data-mid="${m.id}">${av(p,39)}<div class="bubble ${err?'error':''}"><div class="mid" style="--c:${p.color}"><span class="flex">${m.pair?av(p,27):''}${name(p)}</span>${m.pending?'':`<span class="flex">${mine||err?'':`<button class="copy speak" title="استماع" data-speak="${m.id}">${icon('volume')}</button>`}<button class="copy" title="نسخ" data-copy="${m.id}">${icon('copy')}</button></span>`}</div><div class="body">${m.pending?('<span class="typing">'+(author(current,m.authorId).provider==='instinct'?'في الانتظار… إنستنكت يقرأ':'يكتب الآن •••')+'</span>'):err?`<div dir="auto">${E(err)}</div><button data-retry="${m.id}">إعادة المحاولة ↻</button>`:(m.audio?`<audio controls preload="metadata" src="${m.audio}" style="max-width:100%;margin-bottom:6px"></audio>`:'')+(m.image?`<img class="msgimg" src="${m.image}" alt="صورة">`:(m.video?`<div class="msgvid">🎬 فيديو${m.videoTo?' — قراه '+E(m.videoTo):''}</div>`:''))+md(m.text)}</div>${m.pending?'':`<div class="foot">${mine?icon('ticks'):''}<time dir="rtl">${clock(m.createdAt)}</time>${m.pair?` · ${name(p)} · <bdi>${(m.latency/1000).toFixed(2)} ث</bdi>`:''}</div>`}</div></article>`}
+function bubble(m){let p=author(current,m.authorId),mine=p===me,err=m.error;return `<article class="msg ${mine?'me':''}" data-mid="${m.id}">${av(p,39)}<div class="bubble ${err?'error':''}"><div class="mid" style="--c:${p.color}"><span class="flex">${m.pair?av(p,27):''}${name(p)}</span>${m.pending?'':`<span class="flex">${mine||err?'':`<button class="copy speak" title="استماع" data-speak="${m.id}">${icon('volume')}</button>`}<button class="copy" title="نسخ" data-copy="${m.id}">${icon('copy')}</button></span>`}</div><div class="body">${m.pending?('<span class="typing">'+(author(current,m.authorId).provider==='instinct'?'في الانتظار… إنستنكت يقرأ':'يكتب الآن •••')+'</span>'):err?`<div dir="auto">${E(err)}</div><button data-retry="${m.id}">إعادة المحاولة ↻</button>`:(m.audio?`<audio controls preload="metadata" src="${m.audio}" style="max-width:100%;margin-bottom:6px"></audio>`+(m.transcribing?'<div class="msgvid">⏳ جاري تحويل الصوت إلى نص…</div>':''):'')+(m.image?`<img class="msgimg" src="${m.image}" alt="صورة">`:(m.video?`<div class="msgvid">🎬 فيديو${m.videoTo?' — قراه '+E(m.videoTo):''}</div>`:''))+md(m.text)}</div>${m.pending?'':`<div class="foot">${mine?icon('ticks'):''}<time dir="rtl">${clock(m.createdAt)}</time>${m.pair?` · ${name(p)} · <bdi>${(m.latency/1000).toFixed(2)} ث</bdi>`:''}</div>`}</div></article>`}
 const feed=$('feed'),text=$('text'),dialog=$('dialog');function bottom(){feed.scrollTop=feed.scrollHeight;near=true;$('jump').hidden=true}feed.onscroll=()=>{near=feed.scrollHeight-feed.clientHeight-feed.scrollTop<65;$('jump').hidden=near};$('jump').onclick=bottom;
 function transcript(force=false){const pos=feed.scrollTop,follow=force||near;let html='',prev='';if(!current)html='<div class="blank">ابدأ محادثتك الأولى<br><button class="primary" data-act="direct">دردشة جديدة</button></div>';else{let a=current.messages;for(let i=0;i<a.length;i++){let m=a[i],d=day(m.createdAt);if(prev!==d){html+=`<div class="date">${date(m.createdAt)}</div>`;prev=d}if(m.pair){html+='<div class="pair">'+bubble(m);if(a[i+1]?.pair===m.pair)html+=bubble(a[++i]);html+='</div>'}else html+=bubble(m)}}feed.innerHTML=html||'<div class="blank">أرسل رسالتك لبدء المحادثة</div>';if(follow)bottom();else feed.scrollTop=pos}
 function render(force=false){sidebar();header();tools();transcript(force)}function openChat(c){stopSpeech();if(current)drafts.set(current.id,text.value);current=c;store('active',c?.id||null);text.value=drafts.get(c?.id)||'';resize();$('app').classList.toggle('opened',!!c);$('find').hidden=true;$('emojis').hidden=true;render(true)}
@@ -223,13 +223,18 @@ async function sendAudio(audio){
   const ms=(c.compare?c.compare.map(model):members(c)).filter(available);
   if(!ms.length){settings();return}
   const dataUrl='data:'+(audio.mime||'audio/webm')+';base64,'+audio.data;
-  toast('جاري تحويل الصوت إلى نص…');
+  const um=message(c,me,'🎙️ مقطع صوتي — جاري تحويلو إلى نص…');
+  um.audio=dataUrl;um.transcribing=true;
+  c.messages.push(um);delete c.demo;near=true;update(c);
   let text='',bad=false;
   try{const r=await fetch(PROXY+'/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:audio.data,mime:audio.mime})});const d=await r.json();text=(d.text||'').trim();if(!r.ok)bad=true}catch(e){bad=true}
+  um.transcribing=false;
   if(bad||!text||/^لا شيء$/.test(text)){
-    const um=message(c,me,'🎙️ مقطع صوتي — ما قدرتش نحوّلو إلى نص، وما صيفطتش السؤال للنماذج.');um.audio=dataUrl;c.messages.push(um);update(c);toast('تعذّر تحويل الصوت إلى نص');return
+    um.text='🎙️ مقطع صوتي — ما قدرتش نحوّلو إلى نص، وما صيفطتش السؤال للنماذج.';
+    update(c);toast('تعذّر تحويل الصوت إلى نص');return
   }
-  const um=message(c,me,'🎙️ سمعت: '+text);um.audio=dataUrl;um.heard=text;c.messages.push(um);delete c.demo;near=true;update(c);
+  um.text='🎙️ سمعت: '+text;um.heard=text;
+  update(c);
   run(c,ms,null,audio);
 }
 function voiceFallback(c,ms){
