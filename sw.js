@@ -1,4 +1,4 @@
-const CACHE = 'majlis-v59';
+const CACHE = 'majlis-v60';
 const SHELL = ['./', './index.html', './agent.js', './page-agent.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();

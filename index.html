@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.58";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.59";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -179,7 +179,7 @@ if(cfg.shape==='queue'){
   }
   throw Error('إنستنكت لم يجب بعد. الرسالة محفوظة، وستصلك الإجابة عند وصولها.');
 }
-let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((+code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':'تعذّر الطلب. ')+`(${code}) `+reason.split(key).join('•••'))}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
+let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((+code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code}) `+reason.split(key).join('•••'))}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
 function historyFor(c,p,until){let hist=[];for(let m of c.messages){if(m===until||until.pair&&m.pair===until.pair)break;if(m.error||m.pending)continue;let own=m.authorId===p.id,role=own?'assistant':'user',content=m.role==='user'?m.text:own?m.text:`ردّ ${author(c,m.authorId).name}:\n${m.text}`;if(m.reply)content='ردًّا على '+m.reply.name+': «'+m.reply.text+'»\n'+content;if(hist.at(-1)?.role===role)hist.at(-1).content+='\n\n'+content;else hist.push({role,content})}if(c.type==='group'&&!until.pair)hist.push({role:'user',content:`أنت ${p.name}. أجب الآن عن آخر سؤال للمستخدم مع مراعاة ردود المشاركين السابقين إن وجدت.`});if(hist.length>1&&hist.at(-2).role===hist.at(-1).role){let tail=hist.pop();hist.at(-1).content+='\n\n'+tail.content}if(c.persona)hist.unshift({role:'system',content:c.persona});return hist}
 function update(c){save();if(c===current){tools();transcript()}sidebar()}
 async function run(c,ms,retry=null,audio=null,image=null,video=null){const lastUser=[...c.messages].reverse().find(m=>m.role==='user');const said=(lastUser&&lastUser.text)||'';ms=ms.filter(p=>p.provider!=='instinct'||/إنستنكت|انستنكت|instinct/i.test(said));
@@ -296,9 +296,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-speak]");i
 
 
 const KNOWN=[
- ["gemini","Gemini 2.5 Flash","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-2.5-flash"],
- ["gemini","Gemini 2.5 Flash-Lite","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-2.5-flash-lite"],
- ["gemini","Gemini 2.0 Flash","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-2.0-flash"],
+ ["gemini","Gemini 3.5 Flash-Lite","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-3.5-flash-lite"],
+ ["gemini","Gemini 3.1 Flash-Lite","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-3.1-flash-lite"],
  ["openrouter","Llama 3.3 70B (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","meta-llama/llama-3.3-70b-instruct:free"],
  ["openrouter","DeepSeek R1 (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","deepseek/deepseek-r1:free"],
  ["openrouter","Qwen3 Coder (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","qwen/qwen3-coder:free"],
