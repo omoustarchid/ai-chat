@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.81";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.82";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -175,14 +175,14 @@ if(cfg.shape==='queue'){
   const ctx=history.filter(m=>m.role!=='system').map(m=>(m.role==='user'?'المستخدم: ':'إنستنكت: ')+m.content).join('\n').slice(-6000);
   const add=await fetch(cfg.queue+'/add',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:(history.at(-1)||{}).content||'',context:ctx,group:''})});
   const item=await add.json(); if(!item||!item.id)throw Error('تعذّر إرسال الرسالة إلى إنستنكت.');
-  for(let i=0;i<70;i++){
+  for(let i=0;i<150;i++){
     await new Promise(r=>setTimeout(r,4000));
     if(signal&&signal.aborted)throw Error('تم إيقاف الطلب.');
     const g=await (await fetch(cfg.queue+'/get?id='+item.id)).json();
     if(g.status==='answered'&&g.answer)return g.answer;
     if(g.status==='late')throw Error('تأخّر ردّ إنستنكت أكثر من عشر دقائق، أرسل التذكير مرة أخرى.');
   }
-  throw Error('إنستنكت لم يجب بعد. الرسالة محفوظة، وستصلك الإجابة عند وصولها.');
+  throw Error('إنستنكت ما جاوبش فهاد المدة. عاود صيفط الرسالة، ولا تسنّى شوية وعاود.');
 }
 let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((code===402||/free limit/i.test(reason)?'النموذج المجاني بلا مفتاح وصل للحد ديالو دابا. جرّب من بعد شوية، ولا أضف مفتاح من الإعدادات. ':code===429&&/daily limit/i.test(reason)?'وصل التطبيق للحد اليومي ديال الطلبات. جرّب من غدا، ولا استعمل مفتاحك الخاص من الإعدادات. ':code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported|invalid model/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code})`)}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
 const PERSONA_DEFAULT='جاوب بنفس اللغة اللي كتب بيها المستخدم. إلا كتب بالدارجة، جاوب بالدارجة. جمل قصيرة وواضحة، بلا مقدمات وبلا إعادة السؤال. استعمل التنسيق غير إلا كان كيسهل القراءة.';
@@ -455,7 +455,7 @@ addEventListener('keydown',e=>{const sheet=$('sheet');if(e.key==='Escape'&&sheet
 drawRecipes();
 // —— الرد على رسالة (reply / quote) ——
 let replyRef=null;
-function setReply(m){if(!m||!current)return;replyRef={cid:current.id,id:m.id,name:String(name(author(current,m.authorId))).replace(/<[^>]*>/g,''),text:String(m.text||'').slice(0,300)};const bar=$('replyBar');$('replyWho').textContent='ردًّا على '+replyRef.name;$('replyText').textContent=replyRef.text;bar.style.display='flex';try{text.focus()}catch(e){}}
+function setReply(m){if(!m||!current)return;replyRef={cid:current.id,id:m.id,name:String(name(author(current,m.authorId))).replace(/<[^>]*>/g,''),text:String(m.text||'')};const bar=$('replyBar');$('replyWho').textContent='ردًّا على '+replyRef.name;$('replyText').textContent=replyRef.text;bar.style.display='flex';try{text.focus()}catch(e){}}
 function clearReply(){replyRef=null;const bar=$('replyBar');if(bar)bar.style.display='none'}
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#replyCancel')){clearReply();return}const b=t.closest('[data-reply]');if(!b||!current)return;setReply(current.messages.find(x=>x.id===b.dataset.reply))});
 const _openChat=openChat;openChat=function(){clearReply();return _openChat.apply(null,arguments)};
