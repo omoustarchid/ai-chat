@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.89";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-21.90";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -414,22 +414,34 @@ $('attachImg').onclick=()=>$('imgFile').click();
 $('imgFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(!/^image\//.test(f.type)){toast('اختار صورة، ماشي ملف آخر');return}try{pendingImage=await shrinkImage(f);drawAttach();toast('الصورة جاهزة. اكتب سؤالك وأرسل.')}catch(err){toast('تعذّر قراءة هاد الصورة')}};
 document.addEventListener('click',e=>{const mv=e.target.closest&&e.target.closest('[data-move]');if(mv&&current){const ms=[...current.members];const i=ms.indexOf(mv.dataset.id);const j=mv.dataset.move==='up'?i-1:i+1;if(i>=0&&j>=0&&j<ms.length){ms.splice(j,0,ms.splice(i,1)[0]);current.members=ms;save();actions.reorder();render()}return}const fx=e.target.closest&&e.target.closest('[data-fix]');if(fx){const mm=current.messages.find(x=>x.id===fx.dataset.fix);if(mm&&mm.heard){text.value=mm.heard;resize();text.focus();toast('النص تحط فخانة الكتابة، صحّحو وأرسل.')}return}if(e.target&&e.target.id==='dropImg'){pendingImage=null;drawAttach()}if(e.target&&e.target.id==='dropVid'){pendingVideo=null;drawAttach()}});
 
+let lastUpdateCheck=0;
+function quietForUpdate(){return jobs.size===0&&!String(text.value||'').trim()&&!pendingImage&&!pendingVideo&&!(dialog&&dialog.open)}
+function reloadForUpdate(){
+  try{store('updatedAt',Date.now())}catch(e){}
+  const go=()=>{try{location.reload()}catch(e){location.href=location.pathname}};
+  let done=false;const t=setTimeout(()=>{if(!done)go()},2500);
+  try{const rs=navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():Promise.resolve([]);rs.then(list=>Promise.all(list.map(r=>r.update().catch(()=>{})))).then(()=>{done=true;clearTimeout(t);go()}).catch(()=>{done=true;clearTimeout(t);go()})}catch(e){done=true;clearTimeout(t);go()}
+}
 async function checkUpdate(){
+  const now=Date.now();if(now-lastUpdateCheck<45000)return;lastUpdateCheck=now;
   try{
-    const r=await fetch('./?u='+Date.now(),{cache:'no-store'});
+    const r=await fetch('./?u='+now,{cache:'no-store'});
     if(!r.ok)return;
     const t=await r.text();
     const m=t.match(/BUILD="([^"]+)"/);
     if(!m||m[1]===BUILD)return;
+    if(quietForUpdate()){
+      let tried='';try{tried=sessionStorage.getItem('sawalif.update.tried')||''}catch(e){}
+      if(tried!==m[1]){try{sessionStorage.setItem('sawalif.update.tried',m[1])}catch(e){}reloadForUpdate();return}
+    }
     if(sessionStorage.getItem('sawalif.update.seen')===m[1])return;
     sessionStorage.setItem('sawalif.update.seen',m[1]);
-    if(document.visibilityState==='hidden'&&jobs.size===0&&!String(text.value||'').trim()&&!pendingImage&&!pendingVideo){sessionStorage.setItem('sawalif.update.auto',m[1]);actions.update();return}
     const b=document.querySelector('[data-act=update]');
     if(b){b.title='يوجد إصدار جديد ('+m[1]+') — اضغط للتحديث';b.classList.add('hasUpdate')}
     toast('يوجد إصدار جديد '+m[1]+'. اضغط زر التحديث فوق.');
   }catch(e){}
 }
-setTimeout(checkUpdate,4000);
+setTimeout(checkUpdate,3000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 pushReady();
 (function announceBuild(){const t=load('updatedAt',0);if(t&&Date.now()-t<120000){store('updatedAt',0);setTimeout(()=>toast('التطبيق تحدّث إلى الإصدار '+BUILD),600)}})();
