@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-21.91";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-21.92";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -455,7 +455,7 @@ let lastUpdateCheck=0;
 function quietForUpdate(){return jobs.size===0&&!String(text.value||'').trim()&&!pendingImage&&!pendingVideo&&!(dialog&&dialog.open)}
 function reloadForUpdate(){
   try{store('updatedAt',Date.now())}catch(e){}
-  const go=()=>{try{location.reload()}catch(e){location.href=location.pathname}};
+  const go=()=>{try{location.replace(location.pathname+'?u='+Date.now())}catch(e){location.reload()}};
   let done=false;const t=setTimeout(()=>{if(!done)go()},2500);
   try{const rs=navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations():Promise.resolve([]);rs.then(list=>Promise.all(list.map(r=>r.update().catch(()=>{})))).then(()=>{done=true;clearTimeout(t);go()}).catch(()=>{done=true;clearTimeout(t);go()})}catch(e){done=true;clearTimeout(t);go()}
 }
