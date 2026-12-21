@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-21.102";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-21.103";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -143,6 +143,7 @@ refresh();$('choices').onclick=e=>{let b=e.target.closest('[data-choice]');if(!b
 function explainError(e,aborted){
   if(aborted)return 'توقّف الطلب قبل ما يوصل الجواب. عاود المحاولة.';
   const msg=String((e&&e.message)||e||'');
+  if(/[\u0600-\u06FF]/.test(msg))return msg;
   const m=msg.match(/\((\d{3})\)/);const code=m?m[1]:'';
   if(/queue-unauthorized/.test(msg))return 'الجهاز ما بقاش مسجل عند الخادم. الرسالة ديالك باقية — عاود صيفطها وغادي يطلب منك تحقق سريع.';
   if(/queue-toolong/.test(msg))return 'الرسالة طويلة بزاف — أكثر من 20000 حرف. ما صيفطتهاش باش ما تتقطعش. قسّمها على جوج ولا صيفطها ف ملف.';
