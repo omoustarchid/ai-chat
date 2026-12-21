@@ -63,7 +63,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.85";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.86";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -172,7 +172,7 @@ async function mediaRequest(p,media,kind,history,signal){
   if(!txt)throw Error('ما وصلش جواب على '+(kind==='audio'?'المقطع':'الفيديو')+'. جرّب حاجة أقصر.');
   return txt;
 }
-const TURNSTILE_KEY='0x4AAAAAAG6u0G6yqTIZwITh';
+const TURNSTILE_KEY='0x4AAAAAAG6uOG6yqTIZwITh';
 function askChallenge(){return new Promise(async(resolve,reject)=>{for(let w=0;w<30&&!window.turnstile;w++){await new Promise(r=>setTimeout(r,200))}if(!window.turnstile){reject(Error('queue-challenge'));return}modal('تحقق سريع','<p class="small">مرة وحدة فقط، باش نتأكدو بلي نتا اللي كتصيفط. من بعد ما تحل، الرسالة كتمشي وحدها.</p><div id="tsBox" style="display:flex;justify-content:center;margin:10px 0"></div>');const box=document.getElementById('tsBox');const done=v=>{try{dialog.close()}catch(e){}};try{window.turnstile.render(box,{sitekey:TURNSTILE_KEY,callback:t=>{done();resolve(t)},'error-callback':()=>{done();reject(Error('queue-challenge'))},'timeout-callback':()=>{done();reject(Error('queue-challenge'))}})}catch(e){done();reject(Error('queue-challenge'))}})}
 async function deviceKey(){let k='';try{k=localStorage.getItem('sawalif.deviceKey')||''}catch(e){}if(k)return k;try{return await registerDevice()}catch(e){return ''}}
 async function registerDevice(){const token=await askChallenge();let r,d={};try{r=await fetch(PROXY+'/instinct/register',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({token})});d=await r.json().catch(()=>({}))}catch(e){throw Error('queue-offline')}if(r.status===429)throw Error('queue-busy');if(!r.ok||!d.key)throw Error('queue-challenge');try{localStorage.setItem('sawalif.deviceKey',d.key)}catch(e){}return d.key}
