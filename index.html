@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.76";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.77";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -155,7 +155,7 @@ function explainError(e,aborted){
   return 'تعذّر الجواب: '+msg;
 }
 async function mediaRequest(p,media,kind,history,signal){
-  const ctx=history.filter(m=>m.role!=='system').slice(-4).map(m=>(m.role==='user'?'المستخدم: ':'المساعد: ')+m.content).join('\n').slice(-3000);
+  const hm=history.filter(m=>m.role!=='system').slice(-4);const ctx=hm.map((m,i)=>{const t=String(m.content||'');const c2=(i<hm.length-1&&t.length>3000)?t.slice(0,3000)+'…':t;return (m.role==='user'?'المستخدم: ':'المساعد: ')+c2}).join('\n');
   const b64=media.dataUrl?media.dataUrl.split(',')[1]:media.data;
   const ask=kind==='audio'?'استمع لهاد المقطع، اذكر أولًا فسطر كيبدا بـ«سمعت:» شنو سمعتي، ثم جاوب بالدارجة بجمل قصيرة.':'جاوب بالدارجة، بجمل قصيرة، ووصف اللي كايتحرك فالفيديو.';
   const r=await fetch(PROXY+'/gemini-video',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:b64,mime:media.mime||(kind==='audio'?'audio/webm':'video/mp4'),model:p.modelId,prompt:(ctx||'')+'\n'+ask}),signal});
@@ -460,7 +460,7 @@ function clearReply(){replyRef=null;const bar=$('replyBar');if(bar)bar.style.dis
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;if(t.closest('#replyCancel')){clearReply();return}const b=t.closest('[data-reply]');if(!b||!current)return;setReply(current.messages.find(x=>x.id===b.dataset.reply))});
 const _openChat=openChat;openChat=function(){clearReply();return _openChat.apply(null,arguments)};
 // —— تحويل رسالة إلى محادثة أخرى (forward) ——
-function doForward(t,m,open){const who=String(name(author(current,m.authorId))).replace(/<[^>]*>/g,'');const body='↗ من '+who+':\n'+String(m.text||'').slice(0,4000);const msg=message(t,me,body);msg.createdAt=Date.now();t.messages.push(msg);delete t.demo;if(open){openChat(t)}else{t.unseen=true;save();sidebar();toast('تحوّلت الرسالة إلى '+t.title)}}
+function doForward(t,m,open){const who=String(name(author(current,m.authorId))).replace(/<[^>]*>/g,'');const body='↗ من '+who+':\n'+String(m.text||'');const msg=message(t,me,body);msg.createdAt=Date.now();t.messages.push(msg);delete t.demo;if(open){openChat(t)}else{t.unseen=true;save();sidebar();toast('تحوّلت الرسالة إلى '+t.title)}}
 function forwardSheet(m){const others=chats.filter(c=>c!==current);const who=String(name(author(current,m.authorId))).replace(/<[^>]*>/g,'');const rows=others.map(c=>`<button class="row" data-fw="${c.id}"><div class="grow"><strong class="ellipsis" dir="auto">${E(c.title)}</strong><div class="small ellipsis">${c.messages.length} رسالة</div></div></button>`).join('');const nw=m.authorId!==me.id?`<button class="row" data-fwnew="1">${icon('plus')}دردشة جديدة مع ${E(who)}</button>`:'';modal('تحويل الرسالة','<p class="small">حوّل «'+E(who)+'» إلى محادثة أخرى. الرسالة كتنسخ كنص، والمحادثة اللي كتوصلها كتبان عندها نقطة.</p>'+nw+rows);dialog.querySelectorAll('[data-fw]').forEach(b=>b.onclick=()=>{const t=chats.find(c=>c.id===b.dataset.fw);dialog.close();if(t)doForward(t,m)});const nb=dialog.querySelector('[data-fwnew]');if(nb)nb.onclick=()=>{const p=author(current,m.authorId);const c=create('تحويل من '+current.title,'direct',[p],p.avatar||'group');chats.unshift(c);dialog.close();doForward(c,m,true)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-forward]');if(!b||!current)return;const m=current.messages.find(x=>x.id===b.dataset.forward);if(m)forwardSheet(m)});
 // —— حذف رسالة ——
