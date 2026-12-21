@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.71";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.72";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -407,6 +407,7 @@ async function checkUpdate(){
     if(!m||m[1]===BUILD)return;
     if(sessionStorage.getItem('sawalif.update.seen')===m[1])return;
     sessionStorage.setItem('sawalif.update.seen',m[1]);
+    if(document.visibilityState==='hidden'&&jobs.size===0&&!String(text.value||'').trim()&&!pendingImage&&!pendingVideo){sessionStorage.setItem('sawalif.update.auto',m[1]);actions.update();return}
     const b=document.querySelector('[data-act=update]');
     if(b){b.title='يوجد إصدار جديد ('+m[1]+') — اضغط للتحديث';b.classList.add('hasUpdate')}
     toast('يوجد إصدار جديد '+m[1]+'. اضغط زر التحديث فوق.');
