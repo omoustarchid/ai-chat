@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.61";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.62";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -80,7 +80,7 @@ gemini:{label:'Google Gemini',base:'https://generativelanguage.googleapis.com/v1
  ['qwen/qwen3-coder:free','Qwen3 Coder','qwen'],
  ['nvidia/nemotron-3-super-120b-a12b:free','Nemotron 3 Super','nvidia']]},
  pollinations:{label:'Pollinations',base:'https://text.pollinations.ai/openai',shape:'chat',key:'',free:true,models:[
- ['gpt-oss','GPT-6 Luna','group']]},
+ ['openai-fast','GPT-6 Luna','group']]},
 instinct:{label:'Instinct',shape:'queue',queue:PROXY+'/instinct',key:'',free:true,models:[
  ['instinct','إنستنكت','user']]}
 };
