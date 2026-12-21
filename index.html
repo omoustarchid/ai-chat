@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.60";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.61";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -157,6 +157,7 @@ async function mediaRequest(p,media,kind,history,signal){
   const r=await fetch(PROXY+'/gemini-video',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:b64,mime:media.mime||(kind==='audio'?'audio/webm':'video/mp4'),model:p.modelId,prompt:(ctx||'')+'\n'+ask}),signal});
   const raw=await r.text();
   let d={};try{d=JSON.parse(raw)}catch(e){}
+  if(r.status===429&&/daily limit/i.test(raw))throw Error('وصل التطبيق للحد اليومي ديال الطلبات. جرّب من غدا.');
   if(!r.ok||d.error)throw Error('تعذّر إرسال '+(kind==='audio'?'المقطع الصوتي':'الفيديو')+' إلى Gemini. '+((d.error&&(d.error.message||d.error.status))||r.status));
   const parts=(d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts)||[];
   const txt=parts.filter(x=>x.text).map(x=>x.text).join('').trim();
@@ -179,7 +180,7 @@ if(cfg.shape==='queue'){
   }
   throw Error('إنستنكت لم يجب بعد. الرسالة محفوظة، وستصلك الإجابة عند وصولها.');
 }
-let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((+code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code}) `+reason.split(key).join('•••'))}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
+let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((code===429&&/daily limit/i.test(reason)?'وصل التطبيق للحد اليومي ديال الطلبات. جرّب من غدا، ولا استعمل مفتاحك الخاص من الإعدادات. ':code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code}) `+reason.split(key).join('•••'))}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
 function historyFor(c,p,until){let hist=[];for(let m of c.messages){if(m===until||until.pair&&m.pair===until.pair)break;if(m.error||m.pending)continue;let own=m.authorId===p.id,role=own?'assistant':'user',content=m.role==='user'?m.text:own?m.text:`ردّ ${author(c,m.authorId).name}:\n${m.text}`;if(m.reply)content='ردًّا على '+m.reply.name+': «'+m.reply.text+'»\n'+content;if(hist.at(-1)?.role===role)hist.at(-1).content+='\n\n'+content;else hist.push({role,content})}if(c.type==='group'&&!until.pair)hist.push({role:'user',content:`أنت ${p.name}. أجب الآن عن آخر سؤال للمستخدم مع مراعاة ردود المشاركين السابقين إن وجدت.`});if(hist.length>1&&hist.at(-2).role===hist.at(-1).role){let tail=hist.pop();hist.at(-1).content+='\n\n'+tail.content}if(c.persona)hist.unshift({role:'system',content:c.persona});return hist}
 function update(c){save();if(c===current){tools();transcript()}sidebar()}
 async function run(c,ms,retry=null,audio=null,image=null,video=null){const lastUser=[...c.messages].reverse().find(m=>m.role==='user');const said=(lastUser&&lastUser.text)||'';ms=ms.filter(p=>p.provider!=='instinct'||/إنستنكت|انستنكت|instinct/i.test(said));
@@ -226,9 +227,13 @@ async function sendAudio(audio){
   const um=message(c,me,'🎙️ مقطع صوتي — جاري تحويلو إلى نص…');
   um.audio=dataUrl;um.transcribing=true;
   c.messages.push(um);delete c.demo;near=true;update(c);
-  let text='',bad=false;
-  try{const r=await fetch(PROXY+'/transcribe',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:audio.data,mime:audio.mime})});const d=await r.json();text=(d.text||'').trim();if(!r.ok)bad=true}catch(e){bad=true}
+  let text='',bad=false,daily=false;
+  try{const r=await fetch(PROXY+'/transcribe',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:audio.data,mime:audio.mime})});const d=await r.json();text=(d.text||'').trim();if(!r.ok){bad=true;daily=r.status===429&&/daily limit/i.test(JSON.stringify(d))}}catch(e){bad=true}
   um.transcribing=false;
+  if(daily){
+    um.text='🎙️ وصل التطبيق للحد اليومي ديال الطلبات، فما قدرتش نحوّل المقطع. جرّب من غدا، ولا استعمل مفتاح Gemini الخاص من الإعدادات.';
+    update(c);return
+  }
   if(bad||!text||/^لا شيء$/.test(text)){
     um.text='🎙️ مقطع صوتي — ما قدرتش نحوّلو إلى نص، وما صيفطتش السؤال للنماذج.';
     update(c);toast('تعذّر تحويل الصوت إلى نص');return
