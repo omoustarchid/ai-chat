@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-21.98";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-21.99";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -288,9 +288,13 @@ async function sendAudio(audio){
     um.text='🎙️ وصل التطبيق للحد اليومي ديال الطلبات، فما قدرتش نحوّل المقطع. جرّب من غدا، ولا استعمل مفتاح Gemini الخاص من الإعدادات.';
     update(c);return
   }
-  if(bad||!text||/^لا شيء$/.test(text)){
+  if(bad){
     um.text='🎙️ مقطع صوتي — ما قدرتش نحوّلو إلى نص، وما صيفطتش السؤال للنماذج.';
     update(c);toast('تعذّر تحويل الصوت إلى نص');return
+  }
+  if(!text||/^لا شيء$/.test(text)){
+    um.text='🎙️ المقطع ما فيهش كلام مفهوم — بحال الميك كان مسدود ولا الصوت بعيد. عاود سجّل، ولا كتب السؤال.';
+    update(c);toast('ما سمعتش كلام فالمقطع');return
   }
   um.text='🎙️ سمعت: '+text;um.heard=text;
   update(c);
