@@ -38,8 +38,8 @@ jobs:
               applicationId 'com.sawalif.app'
               minSdk 24
               targetSdk 34
-              versionCode 3
-              versionName '1.2'
+              versionCode 4
+              versionName '1.3'
             }
             buildTypes { debug { debuggable true } }
             compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -111,6 +111,18 @@ jobs:
                       r.grant(r.getResources());
                     }
                   }});
+                }
+              });
+              web.setDownloadListener(new android.webkit.DownloadListener() {
+                @Override public void onDownloadStart(String url, String userAgent, String contentDisposition, String mimetype, long contentLength) {
+                  try {
+                    android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                    i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    String mt = (mimetype == null || mimetype.isEmpty()) ? "application/vnd.android.package-archive" : mimetype;
+                    if (url != null && url.endsWith(".apk")) mt = "application/vnd.android.package-archive";
+                    i.setDataAndType(android.net.Uri.parse(url), mt);
+                    startActivity(i);
+                  } catch (Exception e) { explain("DOWNLOAD_FAILED", e.getMessage()); }
                 }
               });
               web.loadUrl("https://omoustarchid.github.io/ai-chat/");
