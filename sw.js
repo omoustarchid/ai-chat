@@ -1,4 +1,4 @@
-const CACHE = 'majlis-v71';
+const CACHE = 'majlis-v72';
 const SHELL = ['./', './index.html', './agent.js', './page-agent.js'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -14,13 +14,14 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.mode === 'navigate') {
+    const keep = !url.search;
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+      if (keep) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html'))));
     return;
   }
+  if (url.search) { e.respondWith(fetch(req).catch(() => caches.match(req))); return; }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
     const copy = res.clone();
     caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
