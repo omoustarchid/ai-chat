@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.63";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.64";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -106,15 +106,18 @@ let chats=load('chats',null)??seed(),keys=load('keys',{}),current=chats.find(c=>
 (function repair(){
   const has=id=>models.some(m=>m.id===id);
   const near=id=>{const prov=String(id||'').split(':')[0];return (models.find(m=>m.provider===prov)||models[0]).id};
+  let moved=0;
+  const fix=id=>{if(!id||has(id))return id;moved++;return near(id)};
   for(const c of chats){
     const seen=new Set();
-    c.members=(Array.isArray(c.members)?c.members:[]).map(id=>has(id)?id:near(id)).filter(id=>id&&!seen.has(id)&&seen.add(id));
-    if(c.compare){c.compare=c.compare.map(id=>has(id)?id:near(id));if(c.compare.length!==2||c.compare[0]===c.compare[1])delete c.compare}
+    c.members=(Array.isArray(c.members)?c.members:[]).map(fix).filter(id=>id&&!seen.has(id)&&seen.add(id));
+    if(c.compare){c.compare=c.compare.map(fix);if(c.compare.length!==2||c.compare[0]===c.compare[1])delete c.compare}
     if(c.type==='direct'&&c.members.length>1)c.members=c.members.slice(0,1);
     if(!c.members.length)c.members=[near(models[0].id)];
-    for(const m of c.messages||[])if(m.role==='model'&&!has(m.authorId))m.authorId=near(m.authorId);
+    for(const m of c.messages||[])if(m.role==='model'&&!has(m.authorId))m.authorId=fix(m.authorId);
     c.participants=[me,...models.filter(m=>c.members.includes(m.id)||(c.compare||[]).includes(m.id))];
   }
+  if(moved)setTimeout(()=>toast('بدّلت نماذج قديمة فبعض المحادثات بنماذج متاحة دابا.'),1200);
 })();
 const save=()=>store('chats',chats),available=m=>!!(m&&(keys[m.provider]||DEFAULT_KEYS[m.provider]||providers[m.provider].free||providers[m.provider].proxy)),usable=()=>models.filter(available),members=c=>c.members.map(model).filter(Boolean),last=c=>c.messages.at(-1)?.createdAt||c.createdAt,clock=t=>new Date(t).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}),day=t=>new Date(t).toDateString(),date=t=>day(t)===day(Date.now())?'اليوم':day(t)===day(new Date().setDate(new Date().getDate()-1))?'أمس':new Date(t).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short',year:'numeric'}),name=m=>`<bdi dir="ltr">${E(m.name)}</bdi>`,face=c=>av(c.type==='group'?c.avatar:members(c)[0]);
 function theme(){document.body.classList.toggle('dark',dark);$('theme').innerHTML=icon(dark?'sun':'moon')}$('theme').onclick=()=>{dark=!dark;theme();store('dark',dark)};theme();
@@ -180,7 +183,7 @@ if(cfg.shape==='queue'){
   }
   throw Error('إنستنكت لم يجب بعد. الرسالة محفوظة، وستصلك الإجابة عند وصولها.');
 }
-let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((code===402||/free limit/i.test(reason)?'النموذج المجاني بلا مفتاح وصل للحد ديالو دابا. جرّب من بعد شوية، ولا أضف مفتاح من الإعدادات. ':code===429&&/daily limit/i.test(reason)?'وصل التطبيق للحد اليومي ديال الطلبات. جرّب من غدا، ولا استعمل مفتاحك الخاص من الإعدادات. ':code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported|invalid model/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code}) `+reason.split(key).join('•••'))}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
+let res,raw,data;for(let attempt=0;attempt<2;attempt++){res=await fetch(url,{method:'POST',headers,body:JSON.stringify(body),signal});raw=await res.text();try{data=JSON.parse(raw)}catch{data={}}if((res.ok&&!data.error)||attempt||p.provider!=='pollinations')break;await new Promise(r=>setTimeout(r,1800))}if(!res.ok||data.error){let code=data.error?.code||res.status,reason=data.error?.message||raw||res.statusText;throw Error((code===402||/free limit/i.test(reason)?'النموذج المجاني بلا مفتاح وصل للحد ديالو دابا. جرّب من بعد شوية، ولا أضف مفتاح من الإعدادات. ':code===429&&/daily limit/i.test(reason)?'وصل التطبيق للحد اليومي ديال الطلبات. جرّب من غدا، ولا استعمل مفتاحك الخاص من الإعدادات. ':code===429?'تجاوزت حد الطلبات، حاول لاحقًا. ':+code===401||/API key not valid/i.test(reason)?'مفتاح غير صالح. راجع الإعدادات. ':+code===404||/no longer available|not found|is not supported|invalid model/i.test(reason)?'النموذج هذا ما بقاش متاح عند المزوّد. اختار نموذج آخر. ':'تعذّر الطلب. ')+`(${code})`)}if(test)return true;let answer=gem?data.candidates?.[0]?.content?.parts?.filter(a=>!a.thought).map(a=>a.text).join(''):data.choices?.[0]?.message?.content;if(!answer?.trim())throw Error('لم يصل رد نصي. '+(data.promptFeedback?.blockReason||data.candidates?.[0]?.finishReason||data.choices?.[0]?.finish_reason||''));return answer.trim()}
 function historyFor(c,p,until){let hist=[];for(let m of c.messages){if(m===until||until.pair&&m.pair===until.pair)break;if(m.error||m.pending)continue;let own=m.authorId===p.id,role=own?'assistant':'user',content=m.role==='user'?m.text:own?m.text:`ردّ ${author(c,m.authorId).name}:\n${m.text}`;if(m.reply)content='ردًّا على '+m.reply.name+': «'+m.reply.text+'»\n'+content;if(hist.at(-1)?.role===role)hist.at(-1).content+='\n\n'+content;else hist.push({role,content})}if(c.type==='group'&&!until.pair)hist.push({role:'user',content:`أنت ${p.name}. أجب الآن عن آخر سؤال للمستخدم مع مراعاة ردود المشاركين السابقين إن وجدت.`});if(hist.length>1&&hist.at(-2).role===hist.at(-1).role){let tail=hist.pop();hist.at(-1).content+='\n\n'+tail.content}if(c.persona)hist.unshift({role:'system',content:c.persona});return hist}
 function update(c){save();if(c===current){tools();transcript()}sidebar()}
 async function run(c,ms,retry=null,audio=null,image=null,video=null){const lastUser=[...c.messages].reverse().find(m=>m.role==='user');const said=(lastUser&&lastUser.text)||'';ms=ms.filter(p=>p.provider!=='instinct'||/إنستنكت|انستنكت|instinct/i.test(said));
