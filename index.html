@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-21.97";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-21.98";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const APK='https://github.com/omoustarchid/ai-chat/releases/download/apk-latest/sawalif.apk';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
@@ -214,7 +214,7 @@ async function request(p,key,history,signal,test=false,audio=null,image=null,msg
 const sys=gem&&history[0]&&history[0].role==='system'?history[0].content:null;if(sys)history=history.slice(1);
 const body=gem?{...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents:history.map((m,i)=>{const last=i===history.length-1&&m.role!=='assistant'&&audio;const lastImg=i===history.length-1&&m.role!=='assistant'&&image;return {role:m.role==='assistant'?'model':'user',parts:last?[{text:(m.content?m.content+'\n':'')+'استمع إلى هذا المقطع الصوتي، اذكر أولًا ما سمعته في سطر يبدأ بـ«سمعت:»، ثم أجب.'},{inline_data:{mime_type:audio.mime,data:audio.data}}]:lastImg?[{text:m.content||'شنو كاين ف هاد الصورة؟'},{inline_data:{mime_type:image.mime,data:image.dataUrl.split(',')[1]}}]:[{text:m.content}]}}),...(test?{generationConfig:{maxOutputTokens:8}}:{})}:{model:p.modelId,messages:image?history.map((m,i)=>{if(i!==history.length-1||m.role==='assistant')return m;return {role:m.role,content:[{type:'text',text:m.content||'شنو كاين ف هاد الصورة؟'},{type:'image_url',image_url:{url:image.dataUrl}}]}}):history,...(test?{max_tokens:8}:{})};
 if(cfg.shape==='queue'){
-  const ctx=history.filter(m=>m.role!=='system').map(m=>(m.role==='user'?'المستخدم: ':'إنستنكت: ')+m.content).join('\n').slice(-6000);
+  const conv=history.filter(m=>m.role!=='system');conv.pop();const ctx=conv.map(m=>(m.role==='user'?'المستخدم: ':'إنستنكت: ')+m.content).join('\n').slice(-6000);
   if(String((history.at(-1)||{}).content||'').length>20000)throw Error('queue-toolong');
   const dk=await deviceKey();
   let add,item={};
