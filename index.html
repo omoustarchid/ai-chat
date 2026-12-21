@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.59";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.60";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -298,11 +298,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-speak]");i
 const KNOWN=[
  ["gemini","Gemini 3.5 Flash-Lite","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-3.5-flash-lite"],
  ["gemini","Gemini 3.1 Flash-Lite","https://generativelanguage.googleapis.com/v1beta/models/","gemini","gemini-3.1-flash-lite"],
- ["openrouter","Llama 3.3 70B (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","meta-llama/llama-3.3-70b-instruct:free"],
- ["openrouter","DeepSeek R1 (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","deepseek/deepseek-r1:free"],
- ["openrouter","Qwen3 Coder (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","qwen/qwen3-coder:free"],
- ["openrouter","Gemma 3 27B (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","google/gemma-3-27b-it:free"],
- ["openrouter","Mistral Small 3.2 (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","mistralai/mistral-small-3.2-24b-instruct:free"],
+ ["openrouter","Gemma 4 31B (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","google/gemma-4-31b-it:free"],
+ ["openrouter","GLM 5.3 (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","z-ai/glm-5.3:free"],
+ ["openrouter","Nemotron 3 Ultra (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","nvidia/nemotron-3-ultra-550b-a55b:free"],
+ ["openrouter","INTELLECT-4 (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","prime-intellect/intellect-4:free"],
+ ["openrouter","LFM3 1.7B (مجاني)","https://openrouter.ai/api/v1/chat/completions","openai","liquid/lfm-3-1.7b:free"],
  ["groq","GPT-OSS 120B","https://api.groq.com/openai/v1/chat/completions","openai","openai/gpt-oss-120b"],
  ["groq","GPT-OSS 20B","https://api.groq.com/openai/v1/chat/completions","openai","openai/gpt-oss-20b"],
  ["groq","Qwen 3.8 27B","https://api.groq.com/openai/v1/chat/completions","openai","qwen/qwen3.8-27b"],
