@@ -62,7 +62,7 @@ body.dark .rec.recording{background:#3f2020;border-color:#7a2f2f;color:#ffc2c2}.
 <script>
 // config.js — [modelId, name, avatar]
 const DEFAULT_KEYS={};
-const BUILD="2026-12-20.57";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
+const BUILD="2026-12-20.58";const APP_TOKEN="8z2Q43Z8ynfZWO-ppzVezpRgrwLks6N8";const PROXY='https://sawalif-proxy.jolly-sun-820f.workers.dev';
 const providers={
 groq:{label:'Groq',base:'https://api.groq.com/openai/v1/chat/completions',proxy:PROXY,shape:'chat',key:'https://console.groq.com/keys',models:[
  ['openai/gpt-oss-120b','GPT-OSS 120B','groq'],
@@ -154,7 +154,7 @@ async function mediaRequest(p,media,kind,history,signal){
   const ctx=history.filter(m=>m.role!=='system').slice(-4).map(m=>(m.role==='user'?'المستخدم: ':'المساعد: ')+m.content).join('\n').slice(-3000);
   const b64=media.dataUrl?media.dataUrl.split(',')[1]:media.data;
   const ask=kind==='audio'?'استمع لهاد المقطع، اذكر أولًا فسطر كيبدا بـ«سمعت:» شنو سمعتي، ثم جاوب بالدارجة بجمل قصيرة.':'جاوب بالدارجة، بجمل قصيرة، ووصف اللي كايتحرك فالفيديو.';
-  const r=await fetch(PROXY+'/gemini-video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:b64,mime:media.mime||(kind==='audio'?'audio/webm':'video/mp4'),model:p.modelId,prompt:(ctx||'')+'\n'+ask}),signal});
+  const r=await fetch(PROXY+'/gemini-video',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:b64,mime:media.mime||(kind==='audio'?'audio/webm':'video/mp4'),model:p.modelId,prompt:(ctx||'')+'\n'+ask}),signal});
   const raw=await r.text();
   let d={};try{d=JSON.parse(raw)}catch(e){}
   if(!r.ok||d.error)throw Error('تعذّر إرسال '+(kind==='audio'?'المقطع الصوتي':'الفيديو')+' إلى Gemini. '+((d.error&&(d.error.message||d.error.status))||r.status));
@@ -163,7 +163,7 @@ async function mediaRequest(p,media,kind,history,signal){
   if(!txt)throw Error('ما وصلش جواب على '+(kind==='audio'?'المقطع':'الفيديو')+'. جرّب حاجة أقصر.');
   return txt;
 }
-async function request(p,key,history,signal,test=false,audio=null,image=null){const cfg=providers[p.provider],gem=cfg.shape==='gemini',headers={'Content-Type':'application/json'};let url=cfg.base+(gem?p.modelId+':generateContent':'');if(gem)headers['x-goog-api-key']=key;else if(key)headers.Authorization='Bearer '+key;if(!gem&&!key&&cfg.proxy)url=cfg.proxy;
+async function request(p,key,history,signal,test=false,audio=null,image=null){const cfg=providers[p.provider],gem=cfg.shape==='gemini',headers={'Content-Type':'application/json','X-App-Token':APP_TOKEN};let url=cfg.base+(gem?p.modelId+':generateContent':'');if(gem)headers['x-goog-api-key']=key;else if(key)headers.Authorization='Bearer '+key;if(!gem&&!key&&cfg.proxy)url=cfg.proxy;
 const sys=gem&&history[0]&&history[0].role==='system'?history[0].content:null;if(sys)history=history.slice(1);
 const body=gem?{...(sys?{systemInstruction:{parts:[{text:sys}]}}:{}),contents:history.map((m,i)=>{const last=i===history.length-1&&m.role!=='assistant'&&audio;const lastImg=i===history.length-1&&m.role!=='assistant'&&image;return {role:m.role==='assistant'?'model':'user',parts:last?[{text:(m.content?m.content+'\n':'')+'استمع إلى هذا المقطع الصوتي، اذكر أولًا ما سمعته في سطر يبدأ بـ«سمعت:»، ثم أجب.'},{inline_data:{mime_type:audio.mime,data:audio.data}}]:lastImg?[{text:m.content||'شنو كاين ف هاد الصورة؟'},{inline_data:{mime_type:image.mime,data:image.dataUrl.split(',')[1]}}]:[{text:m.content}]}}),...(test?{generationConfig:{maxOutputTokens:8}}:{})}:{model:p.modelId,messages:image?history.map((m,i)=>{if(i!==history.length-1||m.role==='assistant')return m;return {role:m.role,content:[{type:'text',text:m.content||'شنو كاين ف هاد الصورة؟'},{type:'image_url',image_url:{url:image.dataUrl}}]}}):history,...(test?{max_tokens:8}:{})};
 if(cfg.shape==='queue'){
@@ -227,7 +227,7 @@ async function sendAudio(audio){
   um.audio=dataUrl;um.transcribing=true;
   c.messages.push(um);delete c.demo;near=true;update(c);
   let text='',bad=false;
-  try{const r=await fetch(PROXY+'/transcribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:audio.data,mime:audio.mime})});const d=await r.json();text=(d.text||'').trim();if(!r.ok)bad=true}catch(e){bad=true}
+  try{const r=await fetch(PROXY+'/transcribe',{method:'POST',headers:{'Content-Type':'application/json','X-App-Token':APP_TOKEN},body:JSON.stringify({data:audio.data,mime:audio.mime})});const d=await r.json();text=(d.text||'').trim();if(!r.ok)bad=true}catch(e){bad=true}
   um.transcribing=false;
   if(bad||!text||/^لا شيء$/.test(text)){
     um.text='🎙️ مقطع صوتي — ما قدرتش نحوّلو إلى نص، وما صيفطتش السؤال للنماذج.';
